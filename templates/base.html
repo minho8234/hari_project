@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}HARI{% endblock %} · AI 인플루언서</title>
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A14;
+  --surface: #12121E;
+  --card: #1A1A28;
+  --elevated: #222234;
+  --border: rgba(255,255,255,0.07);
+  --pink: #FF4D8D;
+  --violet: #8B5CF6;
+  --teal: #06D6A0;
+  --gold: #FFB020;
+  --red: #EF4444;
+  --blue: #3B82F6;
+  --text: #F0EEFF;
+  --sub: rgba(240,238,255,0.55);
+  --muted: rgba(240,238,255,0.25);
+  --grad: linear-gradient(135deg, #FF4D8D, #8B5CF6);
+  --font: 'Noto Sans KR', sans-serif;
+  --display: 'Outfit', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(255,77,141,0.3); border-radius: 2px; }
+
+/* NAV */
+.nav {
+  background: rgba(10,10,20,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+  padding: 0 24px;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  height: 64px;
+}
+.nav-logo {
+  font-family: var(--display);
+  font-weight: 900; font-size: 24px;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  margin-right: 24px;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo img { height: 36px; border-radius: 8px; }
+.nav-links { display: flex; gap: 2px; flex: 1; }
+.nav-link {
+  padding: 8px 14px; border-radius: 10px;
+  color: var(--sub); font-size: 13px; font-weight: 600;
+  text-decoration: none; transition: all .2s;
+  white-space: nowrap;
+}
+.nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+.nav-link.active { color: var(--pink); background: rgba(255,77,141,0.1); }
+.nav-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.btn-nav {
+  padding: 8px 16px; border-radius: 10px; font-size: 13px;
+  font-weight: 700; text-decoration: none; transition: all .2s;
+  border: none; cursor: pointer; font-family: var(--font);
+}
+.btn-nav-outline {
+  border: 1px solid var(--border);
+  color: var(--sub); background: transparent;
+}
+.btn-nav-primary {
+  background: var(--grad); color: #fff;
+}
+
+/* CONTAINERS */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.page { flex: 1; padding: 40px 24px; }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  transition: border-color .2s;
+}
+.card:hover { border-color: rgba(255,255,255,0.12); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px 24px; border-radius: 14px;
+  font-weight: 700; font-size: 14px; font-family: var(--font);
+  border: none; cursor: pointer; transition: all .25s; text-decoration: none;
+}
+.btn-primary {
+  background: var(--grad); color: #fff;
+  box-shadow: 0 8px 24px rgba(255,77,141,0.25);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255,77,141,0.4); }
+.btn-secondary {
+  background: var(--elevated); border: 1px solid var(--border);
+  color: var(--sub);
+}
+.btn-secondary:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+.btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 10px; }
+
+/* FORM */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: .06em; margin-bottom: 6px;
+}
+.form-control {
+  width: 100%; background: var(--elevated);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px 14px; color: var(--text); font-size: 14px;
+  font-family: var(--font); outline: none; transition: border .2s;
+}
+.form-control:focus { border-color: var(--pink); }
+
+/* CHIP */
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 6px 14px; border-radius: 100px;
+  border: 1px solid var(--border); background: var(--card);
+  color: var(--sub); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; user-select: none;
+}
+.chip:hover { border-color: rgba(255,77,141,0.4); color: var(--pink); }
+.chip.active { border-color: var(--pink); background: rgba(255,77,141,0.12); color: var(--pink); }
+
+/* BADGE */
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 700;
+}
+.badge-pink { background: rgba(255,77,141,0.15); color: var(--pink); }
+.badge-teal { background: rgba(6,214,160,0.12); color: var(--teal); }
+.badge-gold { background: rgba(255,176,32,0.12); color: var(--gold); }
+.badge-violet { background: rgba(139,92,246,0.12); color: var(--violet); }
+
+/* ALERTS */
+.alert {
+  padding: 12px 16px; border-radius: 12px;
+  font-size: 13px; margin-bottom: 16px;
+}
+.alert-success { background: rgba(6,214,160,0.1); border: 1px solid rgba(6,214,160,0.2); color: var(--teal); }
+.alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes dotBounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-8px)} }
+
+.fade-up { animation: fadeUp .5s cubic-bezier(.16,1,.3,1) both; }
+
+/* FOOTER */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+footer a { color: var(--sub); text-decoration: none; }
+footer a:hover { color: var(--pink); }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      HARI ✦
+    </a>
+    {% if user.is_authenticated %}
+    <div class="nav-links">
+      <a href="/chat/" class="nav-link {% if request.resolver_match.app_name == 'chat' %}active{% endif %}">💬 채팅</a>
+      <a href="/feed/" class="nav-link {% if request.resolver_match.app_name == 'feed' %}active{% endif %}">✨ 피드</a>
+      <a href="/gallery/" class="nav-link {% if request.resolver_match.app_name == 'gallery' %}active{% endif %}">🎬 갤러리</a>
+      <a href="/schedule/" class="nav-link {% if request.resolver_match.app_name == 'schedule' %}active{% endif %}">📅 스케줄</a>
+      <a href="/shop/" class="nav-link {% if request.resolver_match.app_name == 'shop' %}active{% endif %}">🛍 포인트샵</a>
+      <a href="/dashboard/fanrank/" class="nav-link">🏆 팬랭킹</a>
+      {% if user.is_staff %}
+      <a href="/dashboard/" class="nav-link">📊 대시보드</a>
+      {% endif %}
+    </div>
+    <div class="nav-actions">
+      <span class="badge badge-gold">{{ user.points }}p</span>
+      <span class="badge {% if user.plan == 'vip' %}badge-gold{% elif user.plan == 'pro' %}badge-pink{% else %}badge-violet{% endif %}">
+        {{ user.plan|upper }}
+      </span>
+      <a href="/accounts/mypage/" class="nav-link" style="font-size:20px">{{ user.avatar }}</a>
+      <form method="post" action="/accounts/logout/" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn-nav btn-nav-outline">로그아웃</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="nav-actions" style="margin-left:auto">
+      <a href="/accounts/login/" class="btn-nav btn-nav-outline">로그인</a>
+      <a href="/accounts/signup/" class="btn-nav btn-nav-primary">무료 가입</a>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="container" style="padding-top:16px">
+  {% for msg in messages %}
+  <div class="alert {% if msg.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+    {{ msg }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- MAIN -->
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 HARI AI Influencer Platform · Made with ❤️</p>
+  <p style="margin-top:6px">
+    <a href="#">이용약관</a> · <a href="#">개인정보처리방침</a> · <a href="#">고객센터</a>
+  </p>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

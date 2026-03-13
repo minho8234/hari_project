@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}마이페이지{% endblock %}
+{% block extra_css %}
+<style>
+.mypage { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+.profile-hero {
+  background: linear-gradient(135deg, rgba(255,77,141,0.12), rgba(139,92,246,0.08));
+  border: 1px solid rgba(255,77,141,0.2);
+  border-radius: 24px; padding: 28px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 24px;
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--grad); display: flex; align-items: center;
+  justify-content: center; font-size: 32px; flex-shrink: 0;
+  box-shadow: 0 0 30px rgba(255,77,141,0.3);
+}
+.profile-name { font-size: 22px; font-weight: 900; font-family: var(--display); }
+.profile-meta { font-size: 13px; color: var(--sub); margin-top: 4px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px 20px; text-align: center;
+}
+.stat-val { font-size: 22px; font-weight: 900; font-family: var(--display); }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.section-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-bottom: 16px; }
+.section-head { font-size: 15px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.plan-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.plan-item {
+  padding: 16px; border-radius: 16px; border: 2px solid var(--border);
+  background: var(--elevated); text-align: center; transition: all .2s;
+}
+.plan-item.current { border-color: var(--pink); background: rgba(255,77,141,0.06); }
+.plan-item.current.vip { border-color: var(--gold); background: rgba(255,176,32,0.06); }
+.payment-row {
+  display: grid; grid-template-columns: 100px 1fr 100px 70px;
+  gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid var(--border); align-items: center;
+  font-size: 13px;
+}
+.payment-row:last-child { border-bottom: none; }
+.level-bar { height: 8px; background: var(--elevated); border-radius: 4px; margin: 8px 0; overflow: hidden; }
+.level-fill { height: 100%; background: var(--grad); border-radius: 4px; transition: width 1s ease; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mypage">
+  <!-- Profile Hero -->
+  <div class="profile-hero fade-up">
+    <div class="profile-avatar">{{ user.avatar }}</div>
+    <div style="flex:1">
+      <div class="profile-name">{{ user.nickname }}</div>
+      <div class="profile-meta">
+        @{{ user.username }} ·
+        {% if user.birth_year %}{{ user.birth_year }}년생 · {% endif %}
+        {% if user.gender == 'M' %}남성{% elif user.gender == 'F' %}여성{% endif %}
+        {% if user.mbti %} · {{ user.mbti }}{% endif %}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        {% for interest in user.interests %}
+        <span class="badge badge-violet">{{ interest }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">현재 플랜</div>
+      <div class="badge {% if user.plan == 'vip' %}badge-gold{% elif user.plan == 'pro' %}badge-pink{% else %}badge-violet{% endif %}" style="font-size:16px;padding:6px 16px">
+        {{ user.plan|upper }}
+      </div>
+      <div style="margin-top:8px">
+        <a href="/accounts/profile/edit/" class="btn btn-secondary btn-sm">프로필 편집</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--gold)">{{ user.points }}p</div>
+      <div class="stat-label">보유 포인트</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--pink)">{{ fan_level.0 }} {{ fan_level.1 }}</div>
+      <div class="stat-label">팬 레벨</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--teal)">{{ user.chat_count_today }}</div>
+      <div class="stat-label">오늘 채팅 횟수</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--violet)">{{ user.date_joined|date:"Y.m.d" }}</div>
+      <div class="stat-label">가입일</div>
+    </div>
+  </div>
+
+  <!-- Fan Level Progress -->
+  <div class="section-card">
+    <div class="section-head">🏆 팬 레벨</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:14px;font-weight:700;color:var(--gold)">{{ fan_level.0 }} {{ fan_level.1 }}</span>
+      <span style="font-size:12px;color:var(--muted)">{{ user.points }}p</span>
+    </div>
+    <div class="level-bar">
+      <div class="level-fill" style="width:{% widthratio user.points 10000 100 %}%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+      <span>🥉 브론즈 0p</span><span>🥈 실버 500p</span><span>🥇 골드 2000p</span><span>🔮 플래티넘 5000p</span><span>💎 다이아 8000p</span>
+    </div>
+  </div>
+
+  <!-- Subscription Plans -->
+  <div class="section-card">
+    <div class="section-head">👑 구독 플랜</div>
+    <div class="plan-grid">
+      {% for plan_id, plan_info in plans.items %}
+      <div class="plan-item {% if user.plan == plan_id %}current {% if plan_id == 'vip' %}vip{% endif %}{% endif %}">
+        <div style="font-weight:900;font-size:16px;font-family:var(--display);
+          color:{% if plan_id == 'vip' %}var(--gold){% elif plan_id == 'pro' %}var(--pink){% else %}var(--muted){% endif %}">
+          {{ plan_info.name }}
+        </div>
+        <div style="font-size:20px;font-weight:900;margin:6px 0;color:var(--text)">
+          ₩{{ plan_info.price|floatformat:0 }}
+          <span style="font-size:12px;color:var(--muted)">/월</span>
+        </div>
+        {% if user.plan == plan_id %}
+        <span class="badge badge-teal">현재 플랜 ✓</span>
+        {% else %}
+        <a href="/accounts/subscribe/" class="btn btn-primary btn-sm" style="margin-top:8px">업그레이드</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if user.plan != 'free' %}
+    <div style="margin-top:14px;padding:12px 16px;background:var(--elevated);border-radius:12px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;color:var(--sub)">다음 결제일: <strong style="color:var(--text)">2026.04.01</strong></span>
+      <button style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;font-family:var(--font)">구독 취소</button>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Payment History -->
+  <div class="section-card">
+    <div class="section-head">💳 결제 내역</div>
+    {% for p in payments %}
+    <div class="payment-row">
+      <span style="color:var(--muted)">{{ p.paid_at|date:"Y.m.d" }}</span>
+      <span style="color:var(--text);font-weight:500">{{ p.item }}</span>
+      <span style="font-weight:700">₩{{ p.amount|floatformat:0 }}</span>
+      <span class="badge badge-teal">{{ p.status }}</span>
+    </div>
+    {% empty %}
+    <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">결제 내역이 없어요</div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if not plans %}
+{% with plans=""|make_list %}
+{% endwith %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}관리자 대시보드{% endblock %}
+{% block content %}
+<style>
+.dash-wrap { max-width:1100px; margin:0 auto; padding:40px 24px; }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+.stat-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:20px; }
+.chart-bar { display:flex; align-items:flex-end; gap:5px; height:120px; }
+.bar { flex:1; border-radius:5px 5px 2px 2px; min-height:4px; }
+.section-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; margin-bottom:16px; }
+.nav-tabs { display:flex; gap:8px; margin-bottom:24px; }
+.nav-tab { padding:8px 16px; border-radius:10px; text-decoration:none; font-size:13px; font-weight:700; border:1px solid var(--border); color:var(--sub); transition:all .2s; }
+.nav-tab.active { background:rgba(255,77,141,0.12); border-color:var(--pink); color:var(--pink); }
+</style>
+<div class="dash-wrap">
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:24px;font-weight:900;font-family:var(--display)">📊 관리자 대시보드</h1>
+    <p style="font-size:13px;color:var(--sub);margin-top:4px">HARI 플랫폼 성과를 한눈에</p>
+  </div>
+  <div class="nav-tabs">
+    <a href="/dashboard/" class="nav-tab active">📊 대시보드</a>
+    <a href="/dashboard/trends/" class="nav-tab">🔥 트렌드</a>
+    <a href="/dashboard/fanrank/" class="nav-tab">🏆 팬랭킹</a>
+    <a href="/admin/" class="nav-tab">⚙️ Admin</a>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div style="font-size:28px;margin-bottom:10px">👥</div><div style="font-size:26px;font-weight:900;font-family:var(--display);color:var(--pink)">{{ stats.total_users }}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">전체 회원</div></div>
+    <div class="stat-card"><div style="font-size:28px;margin-bottom:10px">🔥</div><div style="font-size:26px;font-weight:900;font-family:var(--display);color:var(--violet)">{{ stats.pro_users }}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">PRO 구독자</div></div>
+    <div class="stat-card"><div style="font-size:28px;margin-bottom:10px">💎</div><div style="font-size:26px;font-weight:900;font-family:var(--display);color:var(--gold)">{{ stats.vip_users }}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">VIP 구독자</div></div>
+    <div class="stat-card"><div style="font-size:28px;margin-bottom:10px">💬</div><div style="font-size:26px;font-weight:900;font-family:var(--display);color:var(--teal)">{{ stats.total_messages }}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">총 채팅 수</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+    <div class="section-card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:16px">📈 월간 성장</div>
+      <div class="chart-bar">
+        {% for bar in chart_bars %}
+        <div class="bar" style="height:{{ bar }}%;background:linear-gradient(0deg,rgba(255,77,141,0.7),rgba(139,92,246,0.5))"></div>
+        {% endfor %}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        {% for m in months %}
+        <span style="font-size:9px;color:var(--muted)">{{ m }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="section-card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:16px">🏆 TOP 팬</div>
+      {% for u in top_users %}
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:14px;font-weight:900;color:var(--muted);width:16px">{{ forloop.counter }}</span>
+        <span style="font-size:18px">{{ u.avatar }}</span>
+        <div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--text)">{{ u.nickname }}</div><div style="font-size:10px;color:var(--muted)">{{ u.plan|upper }}</div></div>
+        <span style="font-size:11px;font-weight:700;color:var(--gold)">{{ u.points }}p</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

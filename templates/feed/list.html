@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}피드{% endblock %}
+{% block extra_css %}
+<style>
+.feed-wrap { max-width:960px; margin:0 auto; padding:40px 24px; }
+.tag-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+.feed-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; border-radius:16px; overflow:hidden; }
+.feed-tile { aspect-ratio:1; position:relative; overflow:hidden; text-decoration:none; display:block; background:#1a0a14; }
+.feed-tile img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .35s; }
+.feed-tile:hover img { transform:scale(1.07); }
+.feed-emoji-bg { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:52px; }
+.feed-overlay { position:absolute; inset:0; background:linear-gradient(transparent 50%,rgba(0,0,0,0.7)); opacity:0; transition:opacity .25s; display:flex; align-items:flex-end; padding:10px; }
+.feed-tile:hover .feed-overlay { opacity:1; }
+.feed-like { position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); border-radius:6px; padding:3px 8px; font-size:11px; color:#fff; font-weight:700; }
+.feed-new { position:absolute; top:6px; left:6px; background:var(--pink); border-radius:100px; padding:2px 8px; font-size:9px; font-weight:800; color:#fff; }
+.feed-tag { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); border-radius:6px; padding:2px 7px; font-size:9px; font-weight:700; color:rgba(255,255,255,0.9); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="feed-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div>
+      <h1 style="font-size:24px;font-weight:900;font-family:var(--display)">HARI 피드 ✨</h1>
+      <p style="font-size:13px;color:var(--sub);margin-top:4px">하리의 일상과 콘텐츠</p>
+    </div>
+    {% if user.is_staff %}
+    <a href="/feed/upload/" class="btn btn-primary btn-sm">+ 피드 업로드</a>
+    {% endif %}
+  </div>
+
+  <div class="tag-nav">
+    <a href="/feed/" class="chip {% if not active_tag %}active{% endif %}">전체</a>
+    {% for tag in tags %}<a href="/feed/?tag={{ tag }}" class="chip {% if active_tag == tag %}active{% endif %}">{{ tag }}</a>{% endfor %}
+  </div>
+
+  {% if posts %}
+  <div class="feed-grid">
+    {% for post in posts %}
+    <a href="/feed/{{ post.id }}/" class="feed-tile">
+      {% if post.image %}
+        <img src="{{ post.image.url }}" alt="{{ post.caption|truncatechars:20 }}">
+      {% else %}
+        <div class="feed-emoji-bg">{{ post.emoji }}</div>
+      {% endif %}
+      <div class="feed-overlay"><span style="font-size:12px;color:#fff;font-weight:700">❤️ {{ post.like_count }}</span></div>
+      <div class="feed-like">❤️ {{ post.like_count }}</div>
+      <div class="feed-tag">#{{ post.tag }}</div>
+      {% if forloop.counter <= 3 %}<div class="feed-new">NEW</div>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:80px;color:var(--muted)">
+    <div style="font-size:64px;margin-bottom:20px">✨</div>
+    <p style="font-size:15px;margin-bottom:8px">아직 피드가 없어요</p>
+    {% if user.is_staff %}<a href="/feed/upload/" class="btn btn-primary" style="margin-top:16px">첫 피드 올리기 →</a>
+    {% else %}<p style="font-size:13px;color:var(--muted)">관리자가 콘텐츠를 업로드하면 여기에 표시돼요</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

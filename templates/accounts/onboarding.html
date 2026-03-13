@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}하리 설정{% endblock %}
+{% block content %}
+<style>
+.ob-wrap { min-height:calc(100vh - 64px); display:flex; align-items:center; justify-content:center; padding:40px 24px;
+  background:radial-gradient(ellipse at 30% 40%,rgba(255,77,141,0.1) 0%,transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(139,92,246,0.08) 0%,transparent 60%); }
+.ob-box { width:100%; max-width:560px; background:var(--surface); border:1px solid var(--border); border-radius:28px; padding:40px; box-shadow:0 40px 80px rgba(0,0,0,0.5); animation:fadeUp .5s ease both; }
+.interest-grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.mbti-grid { display:flex; flex-wrap:wrap; gap:6px; }
+.mbti-btn { padding:7px 12px; border-radius:10px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--elevated); color:var(--muted); cursor:pointer; font-family:var(--font); transition:all .15s; }
+.mbti-btn.active { border-color:var(--violet); background:rgba(139,92,246,0.15); color:var(--violet); }
+.avatar-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.avatar-btn { width:44px; height:44px; border-radius:12px; font-size:22px; border:2px solid var(--border); background:var(--elevated); cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; }
+.avatar-btn.active { border-color:var(--pink); background:rgba(255,77,141,0.12); }
+</style>
+
+<div class="ob-wrap">
+  <div class="ob-box">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:48px;animation:float 3s ease-in-out infinite">🌟</div>
+      <h2 style="font-size:22px;font-weight:900;margin-top:12px;font-family:var(--display)">{{ user.nickname }}님, 하리를 설정해요!</h2>
+      <p style="font-size:13px;color:var(--sub);margin-top:6px">하리가 딱 맞는 대화를 할 수 있도록 알려주세요</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Interests -->
+      <div style="margin-bottom:24px">
+        <label class="form-label">관심사 (여러 개 선택 가능)</label>
+        <div class="interest-grid">
+          {% for item in interests %}
+          <label>
+            <input type="checkbox" name="interests" value="{{ item }}" style="display:none" class="interest-cb">
+            <span class="chip interest-label">{{ item }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- MBTI -->
+      <div style="margin-bottom:24px">
+        <label class="form-label">MBTI (선택)</label>
+        <input type="hidden" name="mbti" id="mbtiVal">
+        <div class="mbti-grid">
+          {% for m in mbti_list %}
+          <button type="button" class="mbti-btn" onclick="selectMbti('{{ m }}', this)">{{ m }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Avatar -->
+      <div style="margin-bottom:28px">
+        <label class="form-label">아바타 선택</label>
+        <input type="hidden" name="avatar" id="avatarVal" value="😊">
+        <div class="avatar-grid">
+          {% for a in avatars %}
+          <button type="button" class="avatar-btn {% if forloop.first %}active{% endif %}" onclick="selectAvatar('{{ a }}', this)">{{ a }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:16px;font-size:16px">
+        💕 하리와 대화 시작하기!
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Interest chips
+document.querySelectorAll('.interest-cb').forEach(cb => {
+  cb.addEventListener('change', () => {
+    cb.nextElementSibling.classList.toggle('active', cb.checked);
+  });
+});
+document.querySelectorAll('.interest-label').forEach(label => {
+  label.addEventListener('click', () => {
+    const cb = label.previousElementSibling;
+    cb.checked = !cb.checked;
+    label.classList.toggle('active', cb.checked);
+  });
+});
+function selectMbti(val, btn) {
+  document.getElementById('mbtiVal').value = val;
+  document.querySelectorAll('.mbti-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function selectAvatar(val, btn) {
+  document.getElementById('avatarVal').value = val;
+  document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}구독 플랜{% endblock %}
+{% block content %}
+<style>
+.sub-wrap { max-width:800px; margin:0 auto; padding:40px 24px; }
+.plan-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
+.plan-card { padding:28px; border-radius:24px; border:2px solid var(--border); background:var(--card); text-align:center; position:relative; transition:all .25s; }
+.plan-card:hover { transform:translateY(-4px); }
+.plan-card.featured { border-color:var(--pink); background:rgba(255,77,141,0.05); }
+.plan-card.current { border-color:var(--teal); }
+.plan-badge { position:absolute; top:-1px; right:16px; border-radius:0 0 10px 10px; padding:3px 12px; font-size:10px; font-weight:800; color:#fff; }
+</style>
+<div class="sub-wrap">
+  <div style="text-align:center;margin-bottom:28px">
+    <h1 style="font-size:28px;font-weight:900;font-family:var(--display)">멤버십 플랜 👑</h1>
+    <p style="font-size:14px;color:var(--sub);margin-top:8px">하리와 더 깊은 관계를 원한다면</p>
+  </div>
+  <div class="plan-grid">
+    {% for pid, p in plans.items %}
+    <div class="plan-card {% if pid == 'pro' %}featured{% endif %} {% if current == pid %}current{% endif %}">
+      {% if pid == 'pro' %}<div class="plan-badge" style="background:var(--pink)">🔥 인기</div>{% endif %}
+      {% if pid == 'vip' %}<div class="plan-badge" style="background:var(--gold);color:#000">💎</div>{% endif %}
+      <div style="font-family:var(--display);font-size:22px;font-weight:900;margin-bottom:6px;color:{% if pid == 'vip' %}var(--gold){% elif pid == 'pro' %}var(--pink){% else %}var(--muted){% endif %}">{{ p.name }}</div>
+      <div style="font-size:32px;font-weight:900;margin:10px 0;color:var(--text)">
+        {% if p.price == 0 %}무료{% else %}₩{{ p.price|floatformat:0 }}<span style="font-size:14px;font-weight:400;color:var(--muted)">/월</span>{% endif %}
+      </div>
+      <ul style="list-style:none;text-align:left;margin:16px 0">
+        {% if pid == 'free' %}
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 기본 대화 하루 20회</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 피드 & 갤러리 뷰어</li>
+        <li style="font-size:13px;color:var(--muted);padding:5px 0">✗ 기억 유지</li>
+        {% elif pid == 'pro' %}
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 무제한 대화</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 기억 유지 30일</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 음성 TTS 재생</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ AI 이미지 10회/월</li>
+        {% else %}
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 모든 PRO 기능</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 영구 기억 유지</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ AI 이미지 무제한</li>
+        <li style="font-size:13px;color:var(--sub);padding:5px 0">✓ 트렌드 리포트</li>
+        {% endif %}
+      </ul>
+      {% if current == pid %}
+      <button class="btn btn-secondary" disabled style="width:100%;justify-content:center">현재 플랜 ✓</button>
+      {% elif pid == 'free' %}
+      <form method="post"><{% csrf_token %}
+        <input type="hidden" name="plan" value="free">
+        <button type="submit" class="btn btn-secondary" style="width:100%;justify-content:center">다운그레이드</button>
+      </form>
+      {% else %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="plan" value="{{ pid }}">
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">업그레이드 →</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:24px">
+    <a href="/accounts/mypage/" style="color:var(--muted);font-size:13px">← 마이페이지로</a>
+  </div>
+</div>
+{% endblock %}

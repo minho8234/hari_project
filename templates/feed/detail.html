@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.emoji }} {{ post.caption|truncatechars:30 }}{% endblock %}
+{% block content %}
+<style>
+.detail-wrap { max-width:800px; margin:0 auto; padding:40px 24px; }
+.detail-card { background:var(--card); border:1px solid var(--border); border-radius:24px; overflow:hidden; }
+.detail-img { height:400px; display:flex; align-items:center; justify-content:center; font-size:100px; }
+.detail-body { padding:24px; }
+.action-row { display:flex; gap:16px; align-items:center; margin-bottom:16px; }
+.action-btn { background:none; border:none; cursor:pointer; font-size:14px; color:var(--sub); font-family:var(--font); display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:10px; transition:all .2s; }
+.action-btn:hover { background:var(--elevated); color:var(--text); }
+.action-btn.liked { color:var(--pink); }
+.comment-item { padding:12px 0; border-bottom:1px solid var(--border); display:flex; gap:12px; }
+.comment-avatar { width:32px; height:32px; border-radius:50%; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+</style>
+<div class="detail-wrap">
+  <a href="/feed/" style="color:var(--muted);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;margin-bottom:16px">← 피드로 돌아가기</a>
+  <div class="detail-card">
+    <div class="detail-img" style="background:{% if post.image %}transparent{% else %}#1a0a14{% endif %}">
+      {% if post.image %}<img src="{{ post.image.url }}" style="width:100%;height:100%;object-fit:cover">
+      {% else %}<span>{{ post.emoji }}</span>{% endif %}
+    </div>
+    <div class="detail-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="badge badge-pink">#{{ post.tag }}</span>
+        <span style="font-size:11px;color:var(--muted)">{{ post.created_at|date:"Y.m.d H:i" }}</span>
+      </div>
+      <p style="font-size:15px;line-height:1.7;color:var(--text);margin-bottom:16px">{{ post.caption }}</p>
+      <div class="action-row">
+        <button class="action-btn {% if request.user in post.likes.all %}liked{% endif %}" id="likeBtn" onclick="toggleLike({{ post.id }})">
+          ❤️ <span id="likeCount">{{ post.like_count }}</span>
+        </button>
+        <span class="action-btn">💬 {{ post.comments.count }}</span>
+      </div>
+      <!-- Comments -->
+      <div style="border-top:1px solid var(--border);padding-top:16px">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:14px">댓글 {{ post.comments.count }}개</h3>
+        {% for c in comments %}
+        <div class="comment-item">
+          <div class="comment-avatar">{{ c.user.avatar }}</div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text)">{{ c.user.nickname }}</div>
+            <div style="font-size:13px;color:var(--sub);margin-top:2px;line-height:1.5">{{ c.content }}</div>
+          </div>
+        </div>
+        {% endfor %}
+        <form method="post" style="margin-top:14px;display:flex;gap:10px">
+          {% csrf_token %}
+          <input name="content" type="text" class="form-control" placeholder="댓글을 입력하세요..." required>
+          <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0">작성</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+async function toggleLike(id) {
+  const res = await fetch(`/feed/${id}/like/`, {method:'POST', headers:{'X-CSRFToken':'{{ csrf_token }}'}});
+  const d = await res.json();
+  document.getElementById('likeCount').textContent = d.count;
+  document.getElementById('likeBtn').classList.toggle('liked', d.liked);
+}
+</script>
+{% endblock %}

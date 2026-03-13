@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}피드 업로드{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:0 auto;padding:40px 24px">
+  <h1 style="font-size:22px;font-weight:900;margin-bottom:24px;font-family:var(--display)">✨ 피드 업로드</h1>
+  <div class="card" style="padding:28px">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">사진 업로드</label>
+        <input type="file" name="image" accept="image/*" class="form-control" id="imageInput" onchange="previewImage(this)">
+        <div id="preview" style="margin-top:10px;display:none">
+          <img id="previewImg" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">캡션 *</label>
+        <textarea name="caption" class="form-control" rows="3" placeholder="하리의 일상을 소개해주세요..." required style="resize:vertical"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">태그</label>
+          <select name="tag" class="form-control">
+            {% for tag in tags %}<option value="{{ tag }}">{{ tag }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">이모지</label>
+          <select name="emoji" class="form-control">
+            {% for e in emojis %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <a href="/feed/" class="btn btn-secondary" style="flex:1;justify-content:center">취소</a>
+        <button type="submit" class="btn btn-primary" style="flex:2;justify-content:center">업로드 ✨</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function previewImage(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('preview').style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

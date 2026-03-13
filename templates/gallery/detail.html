@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div style="max-width:800px;margin:0 auto;padding:40px 24px">
+  <a href="/gallery/" style="color:var(--muted);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;margin-bottom:16px">← 갤러리로 돌아가기</a>
+  <div class="card" style="overflow:hidden">
+    {% if item.youtube_url %}
+    <div style="position:relative;padding-bottom:56.25%;height:0">
+      <iframe src="{{ item.youtube_url }}" style="position:absolute;top:0;left:0;width:100%;height:100%" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+    </div>
+    {% elif item.image %}
+    <img src="{{ item.image.url }}" style="width:100%;max-height:500px;object-fit:cover">
+    {% else %}
+    <div style="height:300px;display:flex;align-items:center;justify-content:center;font-size:80px;background:#1a0a14">
+      {% if item.item_type == 'video' %}🎬{% else %}📸{% endif %}
+    </div>
+    {% endif %}
+    <div style="padding:24px">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <span class="badge {% if item.item_type == 'video' %}badge-pink{% else %}badge-violet{% endif %}">{{ item.get_item_type_display }}</span>
+        {% if item.is_premium %}<span class="badge badge-gold">💎 PRO</span>{% endif %}
+      </div>
+      <h2 style="font-size:20px;font-weight:900;margin-bottom:8px">{{ item.title }}</h2>
+      <p style="font-size:13px;color:var(--sub);line-height:1.7">{{ item.description }}</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px">{{ item.created_at|date:"Y년 m월 d일" }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

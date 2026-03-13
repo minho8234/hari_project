@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}트렌드 리포트{% endblock %}
+{% block content %}
+<style>
+.trends-wrap { max-width:900px; margin:0 auto; padding:40px 24px; }
+.nav-tabs { display:flex; gap:8px; margin-bottom:24px; }
+.nav-tab { padding:8px 16px; border-radius:10px; text-decoration:none; font-size:13px; font-weight:700; border:1px solid var(--border); color:var(--sub); transition:all .2s; }
+.nav-tab.active { background:rgba(255,77,141,0.12); border-color:var(--pink); color:var(--pink); }
+.trend-bar { height:6px; background:var(--elevated); border-radius:3px; margin-top:6px; overflow:hidden; }
+.trend-fill { height:100%; background:var(--grad); border-radius:3px; }
+</style>
+<div class="trends-wrap">
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:24px;font-weight:900;font-family:var(--display)">🔥 AI 트렌드 리포트</h1>
+    <p style="font-size:13px;color:var(--sub);margin-top:4px">Claude AI가 분석한 최신 트렌드</p>
+  </div>
+  <div class="nav-tabs">
+    <a href="/dashboard/" class="nav-tab">📊 대시보드</a>
+    <a href="/dashboard/trends/" class="nav-tab active">🔥 트렌드</a>
+    <a href="/dashboard/fanrank/" class="nav-tab">🏆 팬랭킹</a>
+    <a href="/admin/" class="nav-tab">⚙️ Admin</a>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:16px">
+    <input id="topicInput" type="text" class="form-control" placeholder="분석할 주제 입력..." value="HARI 팬덤 트렌드">
+    <button class="btn btn-primary" onclick="analyze()" id="analyzeBtn" style="flex-shrink:0">🔍 분석하기</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px">
+    {% for topic in quick_topics %}
+    <button class="chip" onclick="document.getElementById('topicInput').value='{{ topic }}'">{{ topic }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="padding:22px;margin-bottom:20px">
+    <h3 style="font-size:14px;font-weight:700;margin-bottom:14px">📊 실시간 인기 태그</h3>
+    {% for item in trending_tags %}
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <span style="font-size:14px;font-weight:900;color:var(--muted);width:20px">#{{ forloop.counter }}</span>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-size:13px;font-weight:700">{{ item.tag }}</span>
+          <span style="font-size:11px;color:var(--muted)">{{ item.count }} 게시물</span>
+        </div>
+        <div class="trend-bar"><div class="trend-fill" style="width:{{ item.width }}%"></div></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div id="loadingMsg" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+    <div style="font-size:32px;animation:spin 2s linear infinite;display:inline-block">⚙️</div>
+    <p style="margin-top:12px">Claude AI가 트렌드를 분석 중이에요...</p>
+  </div>
+  <div id="reportResult"></div>
+</div>
+<script>
+async function analyze() {
+  const topic = document.getElementById('topicInput').value;
+  const btn = document.getElementById('analyzeBtn');
+  const loading = document.getElementById('loadingMsg');
+  const result = document.getElementById('reportResult');
+  btn.disabled = true; btn.textContent = '분석 중...';
+  loading.style.display = 'block'; result.style.display = 'none'; result.innerHTML = '';
+  try {
+    const res = await fetch(`/dashboard/trends/analyze/?topic=${encodeURIComponent(topic)}`);
+    const d = await res.json();
+    result.style.display = 'block';
+    result.innerHTML = `
+      <div style="background:linear-gradient(135deg,rgba(255,77,141,0.08),rgba(139,92,246,0.06));border:1px solid rgba(255,77,141,0.2);border-radius:20px;padding:20px;margin-bottom:16px">
+        <div style="font-size:12px;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">📋 리포트 요약</div>
+        <p style="font-size:14px;color:var(--text);line-height:1.7">${d.summary}</p>
+      </div>
+      ${(d.trends||[]).map(t => `
+        <div class="card" style="padding:16px 18px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-weight:700;font-size:14px">${t.title}</div>
+            <span class="badge badge-pink">${t.score}</span>
+          </div>
+          <p style="font-size:13px;color:var(--sub);line-height:1.5">${t.desc}</p>
+          <div class="trend-bar" style="margin-top:10px"><div class="trend-fill" style="width:${t.score}%"></div></div>
+        </div>
+      `).join('')}
+      <div style="background:rgba(6,214,160,0.08);border:1px solid rgba(6,214,160,0.2);border-radius:16px;padding:16px 18px;margin-top:4px">
+        <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px">💡 실행 전략</div>
+        <p style="font-size:13px;color:var(--sub)">${d.action_tip||''}</p>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">🎯 주요 타겟: ${d.target_demo||''}</div>
+      </div>
+    `;
+  } catch(e) {
+    result.innerHTML = '<div class="alert alert-error">분석 중 오류가 발생했어요</div>';
+    result.style.display = 'block';
+  }
+  loading.style.display = 'none'; btn.disabled = false; btn.textContent = '🔍 분석하기';
+}
+</script>
+{% endblock %}

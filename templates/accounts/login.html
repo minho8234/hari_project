@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}로그인{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap {
+  min-height: calc(100vh - 64px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 24px;
+  background: radial-gradient(ellipse at 30% 40%, rgba(255,77,141,0.1) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 60%, rgba(139,92,246,0.08) 0%, transparent 60%);
+}
+.auth-box {
+  width: 100%; max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px; padding: 40px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  animation: fadeUp .5s ease both;
+}
+.auth-logo {
+  text-align: center; margin-bottom: 28px;
+}
+.auth-logo img {
+  width: 120px; border-radius: 16px;
+}
+.auth-logo-text {
+  font-family: var(--display); font-weight: 900; font-size: 32px;
+  background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-top: 8px;
+}
+.auth-title {
+  font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 4px;
+}
+.auth-sub { font-size: 13px; color: var(--sub); text-align: center; margin-bottom: 28px; }
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0; color: var(--muted); font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.social-btn {
+  width: 100%; padding: 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--card);
+  color: var(--sub); font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); transition: all .2s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-bottom: 8px; text-decoration: none;
+}
+.social-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="/static/img/hari-logo.png" alt="HARI" onerror="this.style.display='none'">
+      <div class="auth-logo-text">HARI</div>
+    </div>
+    <h2 class="auth-title">다시 만나서 반가워요 💕</h2>
+    <p class="auth-sub">로그인하고 하리와 대화를 이어가요</p>
+
+    <!-- Social Login (UI only) -->
+    <a href="#" class="social-btn">
+      <span style="font-size:18px">🌐</span> 구글로 계속하기
+    </a>
+    <a href="#" class="social-btn">
+      <span style="font-size:18px" style="color:#FEE500">💛</span> 카카오로 계속하기
+    </a>
+
+    <div class="divider">또는 이메일로</div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">아이디</label>
+        <input name="username" type="text" class="form-control" placeholder="아이디 입력" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">비밀번호</label>
+        <input name="password" type="password" class="form-control" placeholder="비밀번호 입력" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;padding:14px">
+        로그인 →
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted)">
+      아직 계정이 없나요?
+      <a href="/accounts/signup/" style="color:var(--pink);font-weight:700;text-decoration:none">무료 가입하기</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

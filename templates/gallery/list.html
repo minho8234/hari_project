@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}갤러리{% endblock %}
+{% block content %}
+<style>
+.gallery-wrap { max-width:1100px; margin:0 auto; padding:40px 24px; }
+.gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:24px; }
+.gallery-card { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; cursor:pointer; transition:all .25s; text-decoration:none; display:block; }
+.gallery-card:hover { transform:translateY(-4px); border-color:rgba(255,77,141,0.3); box-shadow:0 20px 40px rgba(0,0,0,0.3); }
+.gallery-thumb { height:180px; display:flex; align-items:center; justify-content:center; font-size:60px; position:relative; }
+.gallery-premium-lock { position:absolute; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; }
+.gallery-info { padding:14px 16px; }
+.gallery-title { font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.gallery-meta { font-size:11px; color:var(--muted); }
+.yt-badge { background:rgba(239,68,68,0.12); color:#EF4444; border:1px solid rgba(239,68,68,0.2); }
+</style>
+<div class="gallery-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div>
+      <h1 style="font-size:24px;font-weight:900;font-family:var(--display)">🎬 미디어 갤러리</h1>
+      <p style="font-size:13px;color:var(--sub);margin-top:4px">하리의 사진과 영상 콘텐츠</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="/gallery/" class="chip {% if not active_type %}active{% endif %}">전체</a>
+      <a href="/gallery/?type=photo" class="chip {% if active_type == 'photo' %}active{% endif %}">📸 사진</a>
+      <a href="/gallery/?type=video" class="chip {% if active_type == 'video' %}active{% endif %}">🎬 영상</a>
+    </div>
+  </div>
+  {% if request.user.plan == 'free' %}
+  <div class="alert alert-success" style="background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.2);color:var(--violet)">
+    💎 PRO/VIP 전용 콘텐츠가 있어요! <a href="/accounts/subscribe/" style="color:var(--pink);font-weight:700">업그레이드</a>하면 모두 볼 수 있어요.
+  </div>
+  {% endif %}
+  <div class="gallery-grid">
+    {% for item in items %}
+    <a href="/gallery/{{ item.id }}/" class="gallery-card">
+      <div class="gallery-thumb" style="background:{% cycle '#1a0a14' '#0f0a06' '#080f1f' '#160815' %}">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" style="width:100%;height:100%;object-fit:cover">
+        {% else %}
+        <span>{% if item.item_type == 'video' %}🎬{% else %}📸{% endif %}</span>
+        {% endif %}
+        {% if item.is_premium and request.user.plan == 'free' %}
+        <div class="gallery-premium-lock">
+          <span style="font-size:28px">🔒</span>
+          <span style="font-size:12px;color:#fff;font-weight:700">PRO 전용</span>
+        </div>
+        {% endif %}
+      </div>
+      <div class="gallery-info">
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <span class="badge {% if item.item_type == 'video' %}yt-badge{% else %}badge-pink{% endif %}">
+            {% if item.item_type == 'video' %}▶ 영상{% else %}📸 사진{% endif %}
+          </span>
+          {% if item.is_premium %}<span class="badge badge-gold">💎 PRO</span>{% endif %}
+        </div>
+        <div class="gallery-title">{{ item.title }}</div>
+        <div class="gallery-meta">{{ item.created_at|date:"Y.m.d" }}</div>
+      </div>
+    </a>
+    {% empty %}
+    <div style="grid-column:1/-1;text-align:center;padding:80px;color:var(--muted)">
+      <div style="font-size:48px;margin-bottom:16px">🎬</div>
+      <p>아직 갤러리 콘텐츠가 없어요. Admin에서 추가해주세요!</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
